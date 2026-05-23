@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DYAS — Develop Your Accounting Skills</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.6.0/dist/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f4;
+    --bg-tertiary: #f0efea;
+    --bg-info: #e6f1fb;
+    --bg-success: #eaf3de;
+    --bg-warning: #faeeda;
+    --bg-danger: #fcebeb;
+    --text-primary: #1a1a18;
+    --text-secondary: #5f5e5a;
+    --text-info: #185fa5;
+    --text-success: #3b6d11;
+    --text-warning: #633806;
+    --text-danger: #a32d2d;
+    --border: rgba(0,0,0,0.12);
+    --border-md: rgba(0,0,0,0.22);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --blue-dark: #0C447C;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .app { display: flex; height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 230px;
+    background: var(--bg-primary);
+    border-right: 0.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .logo {
+    padding: 20px 18px 16px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .logo-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--blue);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+  .nav { padding: 10px 0; flex: 1; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 18px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-secondary);
+    border-left: 3px solid transparent;
+    transition: all .15s;
+  }
+  .nav-item:hover { background: var(--bg-secondary); color: var(--text-primary); }
+  .nav-item.active {
+    background: var(--blue-light);
+    color: var(--blue);
+    border-left-color: var(--blue);
+    font-weight: 500;
+  }
+  .nav-item i { font-size: 16px; }
+
+  .role-switcher { padding: 10px 18px; border-top: 0.5px solid var(--border); }
+  .role-switcher label { font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 6px; }
+  .role-btns { display: flex; gap: 6px; }
+
+  .user-bar {
+    padding: 12px 18px;
+    border-top: 0.5px solid var(--border);
+    font-size: 12px;
+  }
+  .user-name { font-weight: 500; }
+  .user-role { color: var(--text-secondary); }
+
+  /* MAIN */
+  .main { flex: 1; overflow-y: auto; padding: 28px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-title { font-size: 20px; font-weight: 500; margin-bottom: 4px; }
+  .page-sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 22px; }
+
+  .card {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .card-title { font-size: 14px; font-weight: 500; margin-bottom: 14px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  .metric {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+  .metric-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+  .metric-val { font-size: 24px; font-weight: 500; }
+  .metric-val.blue { color: var(--blue); }
+  .metric-val.green { color: var(--text-success); }
+  .metric-val.amber { color: var(--text-warning); }
+  .metric-val.red { color: var(--text-danger); }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: var(--radius-md);
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .badge-blue { background: var(--bg-info); color: var(--text-info); }
+  .badge-green { background: var(--bg-success); color: var(--text-success); }
+  .badge-amber { background: var(--bg-warning); color: var(--text-warning); }
+  .badge-red { background: var(--bg-danger); color: var(--text-danger); }
+  .badge-gray { background: var(--bg-secondary); color: var(--text-secondary); }
+
+  .btn {
+    padding: 7px 14px;
+    border: 0.5px solid var(--border-md);
+    border-radius: var(--radius-md);
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background .12s;
+  }
+  .btn:hover { background: var(--bg-secondary); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--blue); color: white; border-color: var(--blue); }
+  .btn-primary:hover { background: var(--blue-dark); }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+  input[type=text], input[type=number] {
+    width: 100%;
+    padding: 7px 10px;
+    font-size: 13px;
+    border: 0.5px solid var(--border-md);
+    border-radius: var(--radius-md);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color .15s;
+  }
+  input[type=text]:focus, input[type=number]:focus { border-color: var(--blue); }
+
+  .alert {
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    margin-top: 10px;
+    line-height: 1.6;
+  }
+  .alert-success { background: var(--bg-success); color: var(--text-success); border: 0.5px solid #97C459; }
+  .alert-danger { background: var(--bg-danger); color: var(--text-danger); border: 0.5px solid #F09595; }
+  .alert-info { background: var(--bg-info); color: var(--text-info); border: 0.5px solid #85B7EB; }
+  .alert-warning { background: var(--bg-warning); color: var(--text-warning); border: 0.5px solid #FAC775; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 8px 10px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 12px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  td { padding: 9px 10px; border-bottom: 0.5px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--bg-secondary);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+  .progress-fill { height: 100%; border-radius: 3px; background: var(--blue); }
+
+  /* MATERI LIST */
+  .materi-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .materi-item:last-child { border: none; }
+  .materi-icon {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  /* SIMULASI */
+  .trans-box {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    font-size: 13px;
+    line-height: 1.8;
+    border-left: 3px solid var(--blue);
+    margin-bottom: 12px;
+  }
+  .jurnal-header {
+    display: grid;
+    grid-template-columns: 28px 1fr 110px 110px 36px;
+    gap: 6px;
+    margin-bottom: 6px;
+    padding: 0 2px;
+  }
+  .jurnal-header span { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+  .jurnal-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 110px 110px 36px;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .jurnal-row .row-no {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-align: center;
+  }
+
+  /* CHAT */
+  .chat-box {
+    height: 300px;
+    overflow-y: auto;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    background: var(--bg-secondary);
+    margin-bottom: 10px;
+    scroll-behavior: smooth;
+  }
+  .msg { margin-bottom: 12px; }
+  .msg-user { text-align: right; }
+  .msg-name { font-size: 11px; color: var(--text-secondary); margin-bottom: 3px; }
+  .msg-bubble {
+    display: inline-block;
+    padding: 8px 13px;
+    border-radius: var(--radius-lg);
+    font-size: 13px;
+    max-width: 82%;
+    line-height: 1.55;
+    text-align: left;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg-bubble.user { background: var(--blue); color: white; }
+  .msg-bubble.ai {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border);
+    color: var(--text-primary);
+  }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input-row input { flex: 1; }
+  .quick-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+  /* RADAR */
+  .radar-wrap { display: flex; justify-content: center; padding: 8px 0; }
+
+  /* TRANS HISTORY */
+  .trans-item { padding: 10px 0; border-bottom: 0.5px solid var(--border); font-size: 13px; }
+  .trans-item:last-child { border: none; }
+  .trans-date { font-size: 11px; color: var(--text-secondary); margin-bottom: 2px; }
+
+  /* GURU TABLE DETAIL */
+  .detail-row { background: var(--bg-info); }
+  .detail-row td { font-size: 12px; color: var(--text-info); padding: 8px 10px; }
+
+  @media (max-width: 900px) {
+    .sidebar { width: 190px; }
+    .grid2 { grid-template-columns: 1fr; }
+    .grid3 { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 640px) {
+    .sidebar { display: none; }
+    .main { padding: 16px; }
+    .grid3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-title"><i class="ti ti-chart-radar"></i> DYAS</div>
+      <div class="logo-sub">Develop Your Accounting Skills</div>
+    </div>
+
+    <nav class="nav" id="navMenu">
+      <div class="nav-item active" onclick="showPage('beranda')" data-page="beranda">
+        <i class="ti ti-home"></i> Beranda
+      </div>
+      <div class="nav-item" onclick="showPage('materi')" data-page="materi">
+        <i class="ti ti-book"></i> Materi
+      </div>
+      <div class="nav-item" onclick="showPage('simulasi')" data-page="simulasi">
+        <i class="ti ti-edit"></i> Simulasi Jurnal
+      </div>
+      <div class="nav-item" onclick="showPage('radar')" data-page="radar">
+        <i class="ti ti-chart-radar"></i> Skill Radar
+      </div>
+      <div class="nav-item" onclick="showPage('aichat')" data-page="aichat">
+        <i class="ti ti-robot"></i> DYAS AI
+      </div>
+    </nav>
+
+    <div class="role-switcher">
+      <label>Tampilan akun:</label>
+      <div class="role-btns">
+        <button class="btn btn-sm btn-primary" id="btnSiswa" onclick="switchRole('siswa')">Siswa</button>
+        <button class="btn btn-sm" id="btnGuru" onclick="switchRole('guru')">Guru</button>
+      </div>
+    </div>
+
+    <div class="user-bar">
+      <div class="user-name" id="userName">Rina Amelia</div>
+      <div class="user-role" id="userRole">Siswa — XII IPS 1</div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- BERANDA -->
+    <div class="page active" id="page-beranda">
+      <div class="page-title">Selamat Datang, Rina!</div>
+      <div class="page-sub">Lanjutkan belajar akuntansi perusahaan jasa hari ini.</div>
+
+      <div class="grid3" style="margin-bottom:16px;">
+        <div class="metric">
+          <div class="metric-label">Progres Materi</div>
+          <div class="metric-val blue">5 / 8</div>
+          <div class="progress-bar" style="margin-top:8px;">
+            <div class="progress-fill" style="width:62%"></div>
+          </div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Skor Rata-rata</div>
+          <div class="metric-val green">82</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Remidi Tersisa</div>
+          <div class="metric-val amber">1</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="ti ti-flag" style="color:var(--blue)"></i> Kasus Aktif: Bengkel Maju Jaya</div>
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
+          Pak Jaya kehilangan akuntan mendadak. Bantu catat semua transaksi Desember 2025 ke dalam Jurnal Umum!
+        </p>
+        <button class="btn btn-primary" onclick="showPage('simulasi')">
+          Mulai Simulasi <i class="ti ti-arrow-right"></i>
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Riwayat Aktivitas Terbaru</div>
+        <div class="trans-item">
+          <div class="trans-date">Hari ini, 10:24</div>
+          Simulasi Jurnal Umum — Transaksi 1–5 selesai <span class="badge badge-green" style="margin-left:4px;">Benar</span>
+        </div>
+        <div class="trans-item">
+          <div class="trans-date">Kemarin, 15:11</div>
+          Materi: Aturan Debit-Kredit dipelajari <span class="badge badge-blue" style="margin-left:4px;">Selesai</span>
+        </div>
+        <div class="trans-item">
+          <div class="trans-date">2 hari lalu, 09:30</div>
+          Kuis Bukti Transaksi — Skor 70 <span class="badge badge-amber" style="margin-left:4px;">Remidi</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATERI -->
+    <div class="page" id="page-materi">
+      <div class="page-title">Materi Pembelajaran</div>
+      <div class="page-sub">Pelajari setiap tahap siklus akuntansi perusahaan jasa secara berurutan.</div>
+
+      <div class="card">
+        <div class="materi-item">
+          <div class="materi-icon" style="background:var(--bg-success);">
+            <i class="ti ti-file-invoice" style="color:var(--text-success);"></i>
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:500;">
+              Bukti Transaksi
+              <span class="badge badge-green" style="margin-left:6px;">Selesai</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);">Faktur, kuitansi, nota — cara membaca dan mengidentifikasi akun</div>
+            <div class="progress-bar" style="margin-top:6px;width:180px;"><div class="progress-fill" style="width:100%;background:#3B6D11;"></div></div>
+          </div>
+          <button class="btn btn-sm btn-primary">Ulang</button>
+        </div>
+
+        <div class="materi-item">
+          <div class="materi-icon" style="background:var(--bg-success);">
+            <i class="ti ti-arrows-exchange" style="color:var(--text-success);"></i>
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:500;">
+              Aturan Debit-Kredit
+              <span class="badge badge-green" style="margin-left:6px;">Selesai</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);">Saldo normal akun A-L-E-P-B dan logika penempatan</div>
+            <div class="progress-bar" style="margin-top:6px;width:180px;"><div class="progress-fill" style="width:100%;background:#3B6D11;"></div></div>
+          </div>
+          <button class="btn btn-sm btn-primary">Ulang</button>
+        </div>
+
+        <div class="materi-item">
+          <div class="materi-icon" style="background:var(--bg-info);">
+            <i class="ti ti-notebook" style="color:var(--text-info);"></i>
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:500;">
+              Jurnal Umum
+              <span class="badge badge-blue" style="margin-left:6px;">Sedang dipelajari</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);">Format, prosedur, dan latihan pencatatan transaksi</div>
+            <div class="progress-bar" style="margin-top:6px;width:180px;"><div class="progress-fill" style="width:55%;"></div></div>
+          </div>
+          <button class="btn btn-sm btn-primary">Lanjut</button>
+        </div>
+
+        <div class="materi-item">
+          <div class="materi-icon" style="background:var(--bg-secondary);">
+            <i class="ti ti-library" style="color:var(--text-secondary);"></i>
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:500;color:var(--text-secondary);">
+              Buku Besar
+              <span class="badge badge-amber" style="margin-left:6px;">Terkunci</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);">Selesaikan Jurnal Umum terlebih dahulu</div>
+          </div>
+          <button class="btn btn-sm" disabled>Mulai</button>
+        </div>
+
+        <div class="materi-item">
+          <div class="materi-icon" style="background:var(--bg-secondary);">
+            <i class="ti ti-table" style="color:var(--text-secondary);"></i>
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:500;color:var(--text-secondary);">
+              Neraca Saldo
+              <span class="badge badge-amber" style="margin-left:6px;">Terkunci</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);">Tersedia setelah Buku Besar selesai</div>
+          </div>
+          <button class="btn btn-sm" disabled>Mulai</button>
+        </div>
+
+        <div class="materi-item">
+          <div class="materi-icon" style="background:var(--bg-secondary);">
+            <i class="ti ti-report-analytics" style="color:var(--text-secondary);"></i>
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:500;color:var(--text-secondary);">
+              Laporan Keuangan
+              <span class="badge badge-amber" style="margin-left:6px;">Terkunci</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);">Tersedia setelah semua tahap sebelumnya selesai</div>
+          </div>
+          <button class="btn btn-sm" disabled>Mulai</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="ti ti-bulb" style="color:var(--blue)"></i> Ringkasan: Aturan Saldo Normal</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Golongan Akun</th>
+              <th>Bertambah</th>
+              <th>Berkurang</th>
+              <th>Saldo Normal</th>
+              <th>Contoh</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Aset</td><td><span class="badge badge-blue">Debit</span></td><td>Kredit</td><td><span class="badge badge-blue">Debit</span></td><td>Kas, Piutang, Peralatan</td></tr>
+            <tr><td>Liabilitas</td><td><span class="badge badge-amber">Kredit</span></td><td>Debit</td><td><span class="badge badge-amber">Kredit</span></td><td>Utang Usaha, Utang Bank</td></tr>
+            <tr><td>Ekuitas</td><td><span class="badge badge-amber">Kredit</span></td><td>Debit</td><td><span class="badge badge-amber">Kredit</span></td><td>Modal Pemilik</td></tr>
+            <tr><td>Pendapatan</td><td><span class="badge badge-green">Kredit</span></td><td>Debit</td><td><span class="badge badge-green">Kredit</span></td><td>Pendapatan Jasa</td></tr>
+            <tr><td>Beban</td><td><span class="badge badge-blue">Debit</span></td><td>Kredit</td><td><span class="badge badge-blue">Debit</span></td><td>Beban Gaji, Beban Sewa</td></tr>
+            <tr><td>Prive</td><td><span class="badge badge-blue">Debit</span></td><td>Kredit</td><td><span class="badge badge-blue">Debit</span></td><td>Prive Pemilik</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SIMULASI JURNAL -->
+    <div class="page" id="page-simulasi">
+      <div class="page-title">Simulasi Jurnal Umum</div>
+      <div class="page-sub">Kasus: Bengkel Maju Jaya — Desember 2025</div>
+
+      <div class="card">
+        <div class="card-title"><i class="ti ti-file-text" style="color:var(--blue)"></i> Bukti Transaksi Aktif</div>
+        <div class="trans-box" id="transaksiBox">Memuat transaksi...</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+          <button class="btn btn-sm" onclick="prevTrans()"><i class="ti ti-arrow-left"></i> Sebelumnya</button>
+          <button class="btn btn-sm btn-primary" onclick="nextTrans()">Berikutnya <i class="ti ti-arrow-right"></i></button>
+          <span style="font-size:12px;color:var(--text-secondary);" id="transNum">1 / 10</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="ti ti-notebook" style="color:var(--blue)"></i> Input Jurnal Umum</div>
+        <div class="jurnal-header">
+          <span>#</span>
+          <span>Nama Akun</span>
+          <span>Debit (Rp)</span>
+          <span>Kredit (Rp)</span>
+          <span></span>
+        </div>
+        <div id="jurnalRows"></div>
+        <button class="btn btn-sm" onclick="addRow()" style="margin-top:6px;">
+          <i class="ti ti-plus"></i> Tambah baris
+        </button>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="cekJurnal()">
+            <i class="ti ti-check"></i> Cek Jurnal
+          </button>
+          <button class="btn" onclick="resetJurnal()">
+            <i class="ti ti-refresh"></i> Reset
+          </button>
+          <button class="btn" onclick="lihatKunciJawaban()" style="margin-left:auto;">
+            <i class="ti ti-eye"></i> Lihat Petunjuk
+          </button>
+        </div>
+        <div id="jurnalFeedback"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="ti ti-list-check" style="color:var(--blue)"></i> Rekap Jurnal Sesi Ini</div>
+        <table id="rekapTable">
+          <thead>
+            <tr><th>Tgl</th><th>Nama Akun</th><th>Debit</th><th>Kredit</th><th>Status</th></tr>
+          </thead>
+          <tbody id="rekapBody">
+            <tr><td colspan="5" style="color:var(--text-secondary);text-align:center;padding:14px;">Belum ada entri yang diperiksa.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SKILL RADAR -->
+    <div class="page" id="page-radar">
+      <div class="page-title">Skill Radar</div>
+      <div class="page-sub">Visualisasi kompetensi akuntansiku secara personal dan perbandingan kelas.</div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="card-title">Peta Kompetensi Kamu</div>
+          <div class="radar-wrap">
+            <canvas id="radarChart" width="270" height="270"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Rincian per Kompetensi</div>
+          <div style="font-size:13px;">
+            <div style="margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;">
+                <span>Analisis Bukti Transaksi</span>
+                <span style="font-weight:500;color:var(--text-success);">88</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:88%;background:#3B6D11;"></div></div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;">
+                <span>Aturan Debit-Kredit</span>
+                <span style="font-weight:500;color:var(--blue);">85</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:85%;"></div></div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;">
+                <span>Jurnal Umum</span>
+                <span style="font-weight:500;color:var(--text-warning);">72</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:72%;background:#BA7517;"></div></div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;">
+                <span>Buku Besar</span>
+                <span style="font-weight:500;color:var(--text-danger);">60</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:60%;background:#A32D2D;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;">
+                <span>Laporan Keuangan</span>
+                <span style="font-weight:500;color:var(--text-secondary);">Belum</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:0%;"></div></div>
+            </div>
+          </div>
+          <div class="alert alert-info" style="margin-top:14px;font-size:12px;">
+            <i class="ti ti-bulb"></i> Fokuskan latihan pada <strong>Buku Besar</strong> untuk meningkatkan skor keseluruhanmu.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Perbandingan dengan Rata-rata Kelas — XII IPS 1</div>
+        <div style="position:relative;height:130px;">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="ti ti-trophy" style="color:#BA7517"></i> Pencapaian</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div style="background:var(--bg-success);padding:10px 14px;border-radius:var(--radius-md);font-size:12px;color:var(--text-success);text-align:center;">
+            <i class="ti ti-star" style="font-size:20px;display:block;margin-bottom:4px;"></i>
+            Jurnal Pertama!
+          </div>
+          <div style="background:var(--bg-info);padding:10px 14px;border-radius:var(--radius-md);font-size:12px;color:var(--text-info);text-align:center;">
+            <i class="ti ti-flame" style="font-size:20px;display:block;margin-bottom:4px;"></i>
+            Streak 3 Hari
+          </div>
+          <div style="background:var(--bg-warning);padding:10px 14px;border-radius:var(--radius-md);font-size:12px;color:var(--text-warning);text-align:center;">
+            <i class="ti ti-award" style="font-size:20px;display:block;margin-bottom:4px;"></i>
+            Top 5 Kelas
+          </div>
+          <div style="background:var(--bg-secondary);padding:10px 14px;border-radius:var(--radius-md);font-size:12px;color:var(--text-secondary);text-align:center;opacity:.5;">
+            <i class="ti ti-lock" style="font-size:20px;display:block;margin-bottom:4px;"></i>
+            Master Jurnal
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DYAS AI CHAT -->
+    <div class="page" id="page-aichat">
+      <div class="page-title">DYAS AI — Asisten Belajar</div>
+      <div class="page-sub">Tanyakan apa saja seputar akuntansi. AI akan membimbingmu berpikir, bukan memberi jawaban langsung!</div>
+
+      <div class="card">
+        <div class="chat-box" id="chatBox">
+          <div class="msg">
+            <div class="msg-name">DYAS AI</div>
+            <div class="msg-bubble ai">Halo! Aku DYAS AI, asisten belajar akuntansimu. Kalau kamu bingung soal transaksi, aturan debit-kredit, atau konsep apapun — tanyakan padaku ya!
+
+Aku akan membantumu berpikir sendiri, bukan langsung memberi jawaban. Siap belajar? 😊</div>
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput"
+            placeholder="Tanya sesuatu... mis: kenapa kas selalu masuk di debit?"
+            onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="btn btn-primary" onclick="sendChat()">
+            <i class="ti ti-send"></i>
+          </button>
+        </div>
+        <div class="quick-chips">
+          <button class="btn btn-sm" onclick="quickChat('Apa perbedaan Peralatan dan Perlengkapan?')">Peralatan vs Perlengkapan</button>
+          <button class="btn btn-sm" onclick="quickChat('Kenapa prive masuk di debit bukan beban?')">Kenapa prive di debit?</button>
+          <button class="btn btn-sm" onclick="quickChat('Apa itu piutang usaha dan kapan dicatat?')">Piutang usaha itu apa?</button>
+          <button class="btn btn-sm" onclick="quickChat('Bagaimana cara mencatat transaksi yang sebagian tunai dan sebagian kredit?')">Transaksi campuran</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="ti ti-info-circle" style="color:var(--blue)"></i> Tentang DYAS AI</div>
+        <ul style="font-size:13px;color:var(--text-secondary);line-height:2;padding-left:18px;">
+          <li>Khusus menjawab pertanyaan seputar <strong>Akuntansi Perusahaan Jasa</strong></li>
+          <li>Menggunakan pendekatan <strong>Socratic</strong> — membimbing berpikir, bukan memberi jawaban</li>
+          <li>Tersedia <strong>24 jam</strong> untuk belajar mandiri di luar jam pelajaran</li>
+          <li>Riwayat chat direkam sebagai bagian dari analitik belajar</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- DASHBOARD GURU -->
+    <div class="page" id="page-guru">
+      <div class="page-title">Dashboard Analitik Guru</div>
+      <div class="page-sub">Pantau aktivitas dan progres belajar seluruh siswa secara real-time.</div>
+
+      <div class="grid3" style="margin-bottom:16px;">
+        <div class="metric">
+          <div class="metric-label">Total Siswa Aktif</div>
+          <div class="metric-val blue">32</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Rata-rata Skor Kelas</div>
+          <div class="metric-val green">78</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Siswa Perlu Remidi</div>
+          <div class="metric-val red">7</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div class="card-title" style="margin:0;">Progres Siswa — XII IPS 1</div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm"><i class="ti ti-download"></i> Export Excel</button>
+            <button class="btn btn-sm btn-primary"><i class="ti ti-mail"></i> Kirim Laporan</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Nama Siswa</th>
+              <th>Bukti Trans.</th>
+              <th>Jurnal Umum</th>
+              <th>Buku Besar</th>
+              <th>Skor</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Rina Amelia</td>
+              <td><span class="badge badge-green">88</span></td>
+              <td><span class="badge badge-blue">72</span></td>
+              <td><span class="badge badge-gray">—</span></td>
+              <td>80</td>
+              <td><span class="badge badge-green">Progres Baik</span></td>
+            </tr>
+            <tr>
+              <td>Budi Santoso</td>
+              <td><span class="badge badge-green">90</span></td>
+              <td><span class="badge badge-green">85</span></td>
+              <td><span class="badge badge-blue">70</span></td>
+              <td>82</td>
+              <td><span class="badge badge-green">Progres Baik</span></td>
+            </tr>
+            <tr>
+              <td>Citra Dewi</td>
+              <td><span class="badge badge-amber">65</span></td>
+              <td><span class="badge badge-red">58</span></td>
+              <td><span class="badge badge-gray">—</span></td>
+              <td>62</td>
+              <td><span class="badge badge-red">Perlu Perhatian</span></td>
+            </tr>
+            <tr>
+              <td>Dani Prasetyo</td>
+              <td><span class="badge badge-green">78</span></td>
+              <td><span class="badge badge-amber">70</span></td>
+              <td><span class="badge badge-gray">—</span></td>
+              <td>74</td>
+              <td><span class="badge badge-amber">Remidi Jurnal</span></td>
+            </tr>
+            <tr>
+              <td>Eka Putri</td>
+              <td><span class="badge badge-green">92</span></td>
+              <td><span class="badge badge-green">88</span></td>
+              <td><span class="badge badge-blue">75</span></td>
+              <td>85</td>
+              <td><span class="badge badge-green">Progres Baik</span></td>
+            </tr>
+            <tr>
+              <td>Fajar Nugroho</td>
+              <td><span class="badge badge-amber">68</span></td>
+              <td><span class="badge badge-amber">66</span></td>
+              <td><span class="badge badge-gray">—</span></td>
+              <td>67</td>
+              <td><span class="badge badge-amber">Remidi Jurnal</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="card-title"><i class="ti ti-alert-triangle" style="color:#A32D2D"></i> Identifikasi Materi Lemah</div>
+          <div style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">
+            Berdasarkan data AI Error Analysis dari semua siswa:
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+                <span>Jurnal Umum</span>
+                <span style="font-weight:500;color:var(--text-danger);">68% error</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:68%;background:#A32D2D;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+                <span>Buku Besar</span>
+                <span style="font-weight:500;color:var(--text-warning);">45% error</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:45%;background:#BA7517;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+                <span>Bukti Transaksi</span>
+                <span style="font-weight:500;color:var(--text-info);">22% error</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:22%;"></div></div>
+            </div>
+          </div>
+          <div class="alert alert-warning" style="margin-top:12px;font-size:12px;">
+            <i class="ti ti-bulb"></i> Rekomendasi: Lakukan review Jurnal Umum secara klasikal pada pertemuan berikutnya.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-robot" style="color:var(--blue)"></i> Statistik Penggunaan DYAS AI</div>
+          <div style="font-size:13px;">
+            <div class="metric" style="margin-bottom:10px;">
+              <div class="metric-label">Total Sesi Chat Hari Ini</div>
+              <div class="metric-val blue">47</div>
+            </div>
+            <div style="margin-bottom:8px;">
+              <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">Topik paling banyak ditanyakan:</div>
+              <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;">
+                <div style="display:flex;justify-content:space-between;">
+                  <span>1. Debit-Kredit Prive</span>
+                  <span class="badge badge-blue">18x</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;">
+                  <span>2. Peralatan vs Perlengkapan</span>
+                  <span class="badge badge-blue">14x</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;">
+                  <span>3. Transaksi sebagian tunai</span>
+                  <span class="badge badge-blue">9x</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="alert alert-info" style="font-size:12px;margin-top:4px;">
+            <i class="ti ti-trending-down"></i> Ketergantungan AI menurun 12% dibanding minggu lalu.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const transactions = [
+  {no:1,tgl:"01 Des 2025",
+   desc:'Pak Jaya menyetorkan uang tunai sebesar <strong>Rp50.000.000</strong> ke rekening bank atas nama Bengkel Maju Jaya sebagai <mark>modal awal usaha</mark>.',
+   hint:'Modal awal → aset (Kas/Bank) bertambah di Debit. Modal pemilik bertambah di Kredit.',
+   correct:[{akun:'Kas/Bank',d:50000000,k:0},{akun:'Modal Pak Jaya',d:0,k:50000000}]},
+
+  {no:2,tgl:"02 Des 2025",
+   desc:'Pak Jaya membayar premi Asuransi Kebakaran sebesar <strong>Rp1.000.000</strong> untuk masa <mark>1 bulan</mark>.',
+   hint:'Pembayaran tunai untuk 1 bulan → langsung jadi Beban Asuransi (Debit). Kas berkurang (Kredit).',
+   correct:[{akun:'Beban Asuransi',d:1000000,k:0},{akun:'Kas',d:0,k:1000000}]},
+
+  {no:3,tgl:"03 Des 2025",
+   desc:'Dibeli peralatan bengkel seharga <strong>Rp15.000.000</strong>. Baru dibayar tunai <strong>Rp5.000.000</strong>, sisanya <mark>dibayar bulan depan</mark>.',
+   hint:'Peralatan bertambah (Debit Rp15jt). Kas berkurang (Kredit Rp5jt). Sisa menjadi Utang Usaha (Kredit Rp10jt).',
+   correct:[{akun:'Peralatan',d:15000000,k:0},{akun:'Kas',d:0,k:5000000},{akun:'Utang Usaha',d:0,k:10000000}]},
+
+  {no:4,tgl:"05 Des 2025",
+   desc:'Dibeli perlengkapan bengkel secara <mark>tunai</mark> sebesar <strong>Rp2.500.000</strong>.',
+   hint:'Perlengkapan (barang habis pakai) bertambah → Debit. Kas berkurang → Kredit.',
+   correct:[{akun:'Perlengkapan',d:2500000,k:0},{akun:'Kas',d:0,k:2500000}]},
+
+  {no:5,tgl:"07 Des 2025",
+   desc:'Diterima pendapatan <mark>tunai</mark> atas jasa servis motor pelanggan sebesar <strong>Rp4.000.000</strong>.',
+   hint:'Kas masuk (Debit). Pendapatan Jasa diakui di Kredit.',
+   correct:[{akun:'Kas',d:4000000,k:0},{akun:'Pendapatan Jasa',d:0,k:4000000}]},
+
+  {no:6,tgl:"09 Des 2025",
+   desc:'Telah diselesaikan jasa servis motor senilai <strong>Rp3.000.000</strong>, namun pembayaran <mark>baru akan diterima minggu depan</mark>.',
+   hint:'Jasa sudah selesai tapi belum dibayar → Piutang Usaha (Debit). Pendapatan tetap diakui (Kredit).',
+   correct:[{akun:'Piutang Usaha',d:3000000,k:0},{akun:'Pendapatan Jasa',d:0,k:3000000}]},
+
+  {no:7,tgl:"12 Des 2025",
+   desc:'Dibayar <mark>tunai</mark> beban sewa tempat bengkel untuk bulan Desember sebesar <strong>Rp2.000.000</strong>.',
+   hint:'Beban Sewa bertambah (Debit). Kas berkurang (Kredit).',
+   correct:[{akun:'Beban Sewa',d:2000000,k:0},{akun:'Kas',d:0,k:2000000}]},
+
+  {no:8,tgl:"15 Des 2025",
+   desc:'Dibayar sebagian <mark>utang usaha</mark> atas transaksi tanggal 3 Desember sebesar <strong>Rp3.000.000</strong>.',
+   hint:'Utang Usaha berkurang → Debit. Kas berkurang → Kredit.',
+   correct:[{akun:'Utang Usaha',d:3000000,k:0},{akun:'Kas',d:0,k:3000000}]},
+
+  {no:9,tgl:"17 Des 2025",
+   desc:'Pak Jaya mengambil sebagian uang perusahaan untuk membayar <mark>SPP anaknya</mark> sebesar <strong>Rp3.000.000</strong>.',
+   hint:'Pengambilan untuk keperluan pribadi pemilik = Prive (bukan Beban!). Prive Debit, Kas Kredit.',
+   correct:[{akun:'Prive Pak Jaya',d:3000000,k:0},{akun:'Kas',d:0,k:3000000}]},
+
+  {no:10,tgl:"20 Des 2025",
+   desc:'Pak Jaya membeli peralatan baru untuk usahanya sebesar <strong>Rp3.500.000</strong> secara <mark>tunai</mark>.',
+   hint:'Peralatan bertambah (Debit). Kas berkurang (Kredit).',
+   correct:[{akun:'Peralatan',d:3500000,k:0},{akun:'Kas',d:0,k:3500000}]}
+];
+
+let curTrans = 0;
+let chatHistory = [];
+let rekapData = [];
+let radarDrawn = false;
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item[data-page="' + name + '"]').forEach(n => n.classList.add('active'));
+  if (name === 'radar') drawCharts();
+}
+
+function switchRole(role) {
+  const navMenu = document.getElementById('navMenu');
+  if (role === 'guru') {
+    document.getElementById('btnGuru').classList.add('btn-primary');
+    document.getElementById('btnSiswa').classList.remove('btn-primary');
+    document.getElementById('userName').textContent = 'Ibu Chaptylana';
+    document.getElementById('userRole').textContent = 'Guru — Ekonomi';
+    navMenu.innerHTML = `
+      <div class="nav-item active" onclick="showPage('guru')" data-page="guru">
+        <i class="ti ti-layout-dashboard"></i> Dashboard Guru
+      </div>`;
+    showPage('guru');
+  } else {
+    document.getElementById('btnSiswa').classList.add('btn-primary');
+    document.getElementById('btnGuru').classList.remove('btn-primary');
+    document.getElementById('userName').textContent = 'Rina Amelia';
+    document.getElementById('userRole').textContent = 'Siswa — XII IPS 1';
+    navMenu.innerHTML = `
+      <div class="nav-item active" onclick="showPage('beranda')" data-page="beranda"><i class="ti ti-home"></i> Beranda</div>
+      <div class="nav-item" onclick="showPage('materi')" data-page="materi"><i class="ti ti-book"></i> Materi</div>
+      <div class="nav-item" onclick="showPage('simulasi')" data-page="simulasi"><i class="ti ti-edit"></i> Simulasi Jurnal</div>
+      <div class="nav-item" onclick="showPage('radar')" data-page="radar"><i class="ti ti-chart-radar"></i> Skill Radar</div>
+      <div class="nav-item" onclick="showPage('aichat')" data-page="aichat"><i class="ti ti-robot"></i> DYAS AI</div>`;
+    showPage('beranda');
+  }
+}
+
+function renderTrans() {
+  const t = transactions[curTrans];
+  document.getElementById('transaksiBox').innerHTML =
+    `<strong>${t.tgl}</strong><br>${t.desc}`;
+  document.getElementById('transNum').textContent = `${curTrans + 1} / ${transactions.length}`;
+  document.getElementById('jurnalFeedback').innerHTML = '';
+  initRows(t.correct.length);
+}
+
+function nextTrans() {
+  if (curTrans < transactions.length - 1) { curTrans++; renderTrans(); }
+}
+function prevTrans() {
+  if (curTrans > 0) { curTrans--; renderTrans(); }
+}
+
+function initRows(n) {
+  document.getElementById('jurnalRows').innerHTML = '';
+  for (let i = 0; i < n; i++) addRow();
+}
+
+function addRow() {
+  const c = document.getElementById('jurnalRows');
+  const i = c.children.length + 1;
+  const div = document.createElement('div');
+  div.className = 'jurnal-row';
+  const indent = i > 1 ? 'padding-left:20px;' : '';
+  div.innerHTML = `
+    <span class="row-no">${i}</span>
+    <input type="text" placeholder="${i > 1 ? '      ' : ''}Nama akun..." style="${indent}" />
+    <input type="number" placeholder="0" min="0" />
+    <input type="number" placeholder="0" min="0" />
+    <button class="btn btn-sm" onclick="this.parentElement.remove();renumberRows();" title="Hapus baris">
+      <i class="ti ti-trash"></i>
+    </button>`;
+  c.appendChild(div);
+}
+
+function renumberRows() {
+  document.querySelectorAll('#jurnalRows .jurnal-row').forEach((r, i) => {
+    r.querySelector('.row-no').textContent = i + 1;
+  });
+}
+
+function cekJurnal() {
+  const rows = document.querySelectorAll('#jurnalRows .jurnal-row');
+  let totalD = 0, totalK = 0;
+  rows.forEach(r => {
+    const inputs = r.querySelectorAll('input[type=number]');
+    totalD += parseFloat(inputs[0].value) || 0;
+    totalK += parseFloat(inputs[1].value) || 0;
+  });
+  const fb = document.getElementById('jurnalFeedback');
+  const t = transactions[curTrans];
+
+  if (totalD === 0 && totalK === 0) {
+    fb.innerHTML = '<div class="alert alert-info"><i class="ti ti-info-circle"></i> Isi nominal debit dan kredit terlebih dahulu.</div>';
+    return;
+  }
+
+  const fmt = n => 'Rp' + n.toLocaleString('id-ID');
+  if (Math.abs(totalD - totalK) < 1) {
+    fb.innerHTML = `<div class="alert alert-success">
+      <i class="ti ti-circle-check"></i> <strong>Jurnal seimbang (balance)!</strong><br>
+      Total Debit = Kredit = ${fmt(totalD)}. Lanjutkan ke transaksi berikutnya.
+    </div>`;
+    addToRekap(t.tgl, rows, true);
+  } else {
+    fb.innerHTML = `<div class="alert alert-danger">
+      <i class="ti ti-alert-circle"></i> <strong>Jurnal belum balance!</strong><br>
+      Debit: ${fmt(totalD)} — Kredit: ${fmt(totalK)}<br>
+      <em>Petunjuk: ${t.hint}</em>
+    </div>`;
+    addToRekap(t.tgl, rows, false);
+  }
+}
+
+function addToRekap(tgl, rows, isBalance) {
+  const tbody = document.getElementById('rekapBody');
+  if (tbody.querySelector('td[colspan]')) tbody.innerHTML = '';
+  rows.forEach((r, i) => {
+    const akun = r.querySelectorAll('input[type=text]')[0].value || '—';
+    const d = parseFloat(r.querySelectorAll('input[type=number]')[0].value) || 0;
+    const k = parseFloat(r.querySelectorAll('input[type=number]')[1].value) || 0;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i === 0 ? tgl : ''}</td>
+      <td>${i > 0 ? '&nbsp;&nbsp;&nbsp;&nbsp;' : ''}${akun}</td>
+      <td>${d > 0 ? 'Rp' + d.toLocaleString('id-ID') : ''}</td>
+      <td>${k > 0 ? 'Rp' + k.toLocaleString('id-ID') : ''}</td>
+      <td>${i === 0 ? `<span class="badge ${isBalance ? 'badge-green' : 'badge-red'}">${isBalance ? 'Balance' : 'Error'}</span>` : ''}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function resetJurnal() {
+  initRows(transactions[curTrans].correct.length);
+  document.getElementById('jurnalFeedback').innerHTML = '';
+}
+
+function lihatKunciJawaban() {
+  const t = transactions[curTrans];
+  const fb = document.getElementById('jurnalFeedback');
+  let html = '<div class="alert alert-info"><i class="ti ti-bulb"></i> <strong>Petunjuk Jawaban:</strong><br>';
+  t.correct.forEach(r => {
+    html += `${r.akun}: ${r.d > 0 ? 'Debit Rp' + r.d.toLocaleString('id-ID') : 'Kredit Rp' + r.k.toLocaleString('id-ID')}<br>`;
+  });
+  html += '</div>';
+  fb.innerHTML = html;
+}
+
+function drawCharts() {
+  if (radarDrawn) return;
+  radarDrawn = true;
+
+  const rc = document.getElementById('radarChart').getContext('2d');
+  new Chart(rc, {
+    type: 'radar',
+    data: {
+      labels: ['Bukti Transaksi', 'Debit-Kredit', 'Jurnal Umum', 'Buku Besar', 'Lap. Keuangan'],
+      datasets: [
+        {
+          label: 'Kamu',
+          data: [88, 85, 72, 60, 0],
+          borderColor: '#185FA5',
+          backgroundColor: 'rgba(24,95,165,0.15)',
+          pointBackgroundColor: '#185FA5',
+          pointRadius: 4
+        },
+        {
+          label: 'Rata-rata Kelas',
+          data: [80, 78, 74, 65, 0],
+          borderColor: '#BA7517',
+          backgroundColor: 'rgba(186,117,23,0.1)',
+          pointBackgroundColor: '#BA7517',
+          pointRadius: 4
+        }
+      ]
+    },
+    options: {
+      scales: { r: { min: 0, max: 100, ticks: { font: { size: 10 } }, pointLabels: { font: { size: 11 } } } },
+      plugins: { legend: { labels: { font: { size: 11 } } } }
+    }
+  });
+
+  const bc = document.getElementById('barChart').getContext('2d');
+  new Chart(bc, {
+    type: 'bar',
+    data: {
+      labels: ['Bukti Trans.', 'Debit-Kredit', 'Jurnal Umum', 'Buku Besar'],
+      datasets: [
+        { label: 'Kamu', data: [88, 85, 72, 60], backgroundColor: '#378ADD' },
+        { label: 'Rata-rata Kelas', data: [80, 78, 74, 65], backgroundColor: '#B5D4F4' }
+      ]
+    },
+    options: {
+      indexAxis: 'y',
+      scales: { x: { min: 0, max: 100 } },
+      plugins: { legend: { labels: { font: { size: 11 } } } },
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+
+  addChatMsg(msg, 'user', 'Kamu');
+  chatHistory.push({ role: 'user', content: msg });
+
+  const thinkingBubble = addChatMsg('Sedang mengetik...', 'ai', 'DYAS AI');
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `Kamu adalah DYAS AI, asisten belajar akuntansi untuk siswa SMA kelas XII dalam platform "Develop Your Accounting Skills (DYAS)".
+
+Spesialisasimu: Siklus Akuntansi Perusahaan Jasa — mencakup bukti transaksi, aturan debit-kredit, jurnal umum, buku besar, neraca saldo, dan laporan keuangan.
+
+Cara merespons:
+- Gunakan Bahasa Indonesia yang hangat, ramah, dan semangat
+- JANGAN berikan jawaban langsung — gunakan pendekatan Socratic (bimbing siswa berpikir sendiri)
+- Berikan petunjuk konseptual, analogi sederhana, atau pertanyaan pemantik
+- Respons ringkas dan fokus (maksimal 4 paragraf pendek)
+- Selalu akhiri dengan pertanyaan yang mendorong siswa berpikir lebih lanjut
+- Jika pertanyaan di luar akuntansi, arahkan kembali ke materi akuntansi dengan sopan`,
+        messages: chatHistory
+      })
+    });
+
+    const data = await resp.json();
+    const reply = data.content?.[0]?.text || 'Maaf, aku tidak bisa menjawab saat ini. Coba lagi ya!';
+    thinkingBubble.textContent = reply;
+    chatHistory.push({ role: 'assistant', content: reply });
+  } catch (e) {
+    thinkingBubble.textContent = 'Koneksi bermasalah. Pastikan kamu terhubung ke internet ya!';
+  }
+
+  const box = document.getElementById('chatBox');
+  box.scrollTop = box.scrollHeight;
+}
+
+function quickChat(msg) {
+  document.getElementById('chatInput').value = msg;
+  sendChat();
+}
+
+function addChatMsg(text, type, name) {
+  const box = document.getElementById('chatBox');
+  const div = document.createElement('div');
+  div.className = 'msg' + (type === 'user' ? ' msg-user' : '');
+
+  const nameEl = document.createElement('div');
+  nameEl.className = 'msg-name';
+  nameEl.textContent = name;
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble ' + type;
+  bubble.textContent = text;
+
+  div.appendChild(nameEl);
+  div.appendChild(bubble);
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return bubble;
+}
+
+renderTrans();
+</script>
+</body>
+</html>
